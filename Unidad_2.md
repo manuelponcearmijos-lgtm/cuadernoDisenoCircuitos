@@ -14,6 +14,8 @@
 ![DEMUX](https://img.shields.io/badge/Demultiplexores-0078D4?style=flat-square)
 ![Decodificadores](https://img.shields.io/badge/Decodificadores-7B2CBF?style=flat-square)
 ![Codificadores](https://img.shields.io/badge/Codificadores-2EA043?style=flat-square)
+![Latches](https://img.shields.io/badge/Latches_SR_·_D-D73A49?style=flat-square)
+![Reloj](https://img.shields.io/badge/Reloj_NE555-30363D?style=flat-square)
 
 <sub>Manuel Alejandro Ponce Armijos · Universidad Nacional de Loja · Septiembre 2026 – marzo 2027</sub>
 
@@ -28,10 +30,25 @@
 | Semana | Tema | Resumen | Ir |
 |:---:|---|---|:---:|
 | 1 | Multiplexores, demultiplexores, codificadores y decodificadores | Bloques combinacionales que seleccionan, reparten, activan y codifican señales. | [▶️ Semana 1](#semana-1) |
-| 2 | Próximamente | Se añadirá a medida que avance el ciclo. | — |
+| 2 | Latches y señal de reloj | Realimentación como memoria, latches SR y D, reloj y generador NE555. | [▶️ Semana 2](#semana-2) |
 | 3 | Próximamente | Se añadirá a medida que avance el ciclo. | — |
 | 4 | Próximamente | Se añadirá a medida que avance el ciclo. | — |
 | 5 | Próximamente | Se añadirá a medida que avance el ciclo. | — |
+| — | Conclusión de la unidad | Se redactará al finalizar la unidad. | [▶️ Conclusión](#conclusion) |
+
+### 🗺️ Ruta de la unidad
+
+```mermaid
+flowchart LR
+    S1["🔀 Semana 1<br/>MUX, DEMUX,<br/>codificadores"] --> S2["⏱️ Semana 2<br/>Latches y reloj"]
+    S2 --> S3["⏳ Semanas 3–5<br/>Próximamente"]
+    classDef s1 fill:#FF8C00,stroke:#B35F00,color:#ffffff
+    classDef s2 fill:#D73A49,stroke:#8E1F2A,color:#ffffff
+    classDef pronto fill:#8B949E,stroke:#57606A,color:#ffffff
+    class S1 s1
+    class S2 s2
+    class S3 pronto
+```
 
 > [!TIP]
 > 💡 **Tip:** cada semana está plegada. Haz clic en **«Ver apuntes»** para desplegarla.
@@ -136,7 +153,7 @@ $$D_0 = C \qquad D_1 = \overline{C} \qquad D_2 = 0 \ (\text{GND}) \qquad D_3 = 1
 
 ```text
  C  ─────────────── D0 ──┐
- C̄  ─[NOT]───────── D1 ──┤
+ C  ─[NOT]─── C̄ ─── D1 ──┤
  GND ────────────── D2 ──┼─[ MUX 4:1 ]── F
  +5V ────────────── D3 ──┘     │   │
                                A   B
@@ -154,11 +171,13 @@ $$D_0 = C \qquad D_1 = \overline{C} \qquad D_2 = 0 \ (\text{GND}) \qquad D_3 = 1
 Hace lo **contrario** del MUX: recibe **una sola entrada de datos** $D$ y la envía a **una de las $2^n$ salidas**, la que indique el código de selección. Las demás salidas quedan en 0.
 
 ```text
-          ┌─[ DEMUX 1:4 ]── Y0
- D ───────┤              ── Y1
-          │              ── Y2
-          └──┬──┬──────── ── Y3
-            S1 S0
+            ┌───────────┐
+            │           ├── Y0
+ D ─────────┤ DEMUX 1:4 ├── Y1
+            │           ├── Y2
+            │           ├── Y3
+            └──┬─────┬──┘
+               S1    S0
 ```
 
 **Ecuaciones del DEMUX 1:4:**
@@ -288,6 +307,287 @@ $$Y_1 = D_3 + D_2 \qquad Y_0 = D_3 + \overline{D_2}\,D_1 \qquad V = D_3 + D_2 + 
 <p align="center">
   <a href="./Portada.md"><img src="https://img.shields.io/badge/⬅️_PORTADA-0078D4?style=for-the-badge" alt="Portada"></a>
   <a href="#indice"><img src="https://img.shields.io/badge/⬆️_VOLVER_AL_ÍNDICE-30363D?style=for-the-badge" alt="Volver al índice"></a>
+  <a href="#semana-2"><img src="https://img.shields.io/badge/SEMANA_SIGUIENTE_➡️-7B2CBF?style=for-the-badge" alt="Semana siguiente"></a>
+</p>
+
+---
+
+<a id="semana-2"></a>
+
+## ⏱️ Semana 2 · Latches y señal de reloj
+
+<p align="center">
+  <img src="https://img.shields.io/badge/SEMANA-2-D73A49?style=for-the-badge" alt="Semana 2">
+  <img src="https://img.shields.io/badge/TEMA-LATCHES_SR_·_D_·_RELOJ_NE555-30363D?style=for-the-badge" alt="Tema">
+</p>
+
+<details>
+<summary><b>📖 Ver apuntes de la Semana 2</b></summary>
+
+### 📌 Definición
+
+Un **circuito secuencial** es aquel cuya salida depende de las entradas actuales **y del estado guardado** (tiene memoria). Es el paso siguiente a los circuitos combinacionales de la Semana 1.
+
+**¿Por qué hace falta memoria?** Un solo **pulsador** debe encender una lámpara con la primera pulsación y apagarla con la segunda. Cada vez que se suelta el botón la entrada vuelve a ser la misma (0), pero la salida tiene que ser distinta (1 la primera vez, 0 la segunda). Una compuerta combinacional no puede hacerlo, porque su salida solo depende de la entrada presente. El circuito necesita **recordar** en qué estado estaba.
+
+| Característica | Lógica combinacional | Lógica secuencial |
+|---|---|---|
+| **Ecuación** | $Y = f(X)$ | $Y = f(X, \text{estado})$ |
+| **La salida depende de** | Solo las entradas actuales | Las entradas actuales y el estado guardado |
+| **Memoria** | No tiene | Sí (lazos de realimentación, latches, flip‑flops) |
+| **En el tiempo** | Responde directamente a la entrada | Depende de la **secuencia** de entradas |
+
+---
+
+### 🔁 1. Realimentación: el lazo de inversores
+
+La memoria más simple se obtiene conectando inversores **en lazo cerrado** (la salida del último vuelve a la entrada del primero). Lo que ocurre depende de cuántos inversores haya:
+
+```text
+ Lazo PAR (2 inversores) → BIESTABLE         Lazo IMPAR (3 inversores) → OSCILADOR
+
+   ┌──[NOT]──[NOT]──┐                          ┌──[NOT]──[NOT]──[NOT]──┐
+   │  Q        Q'   │                          │                       │
+   └────────────────┘                          └───────────────────────┘
+```
+
+- **Número par → biestable (memoria).** Si se supone $Q = 1$, el primer inversor da $Q' = 0$ y el segundo regenera $Q = 1$: el valor vuelto coincide con el supuesto y los inversores se sostienen mutuamente. Tiene **dos estados estables** ($Q=1, Q'=0$ y $Q=0, Q'=1$) → guarda **1 bit**.
+- **Número impar → oscilador de anillo.** Si se supone un 1, después de tres inversiones vuelve un 0, que contradice el supuesto y obliga a cambiar. El cambio se repite sin fin: el circuito **nunca se estabiliza** y oscila.
+
+> 💡 **Tip:** la frecuencia de un oscilador de anillo depende del retardo de las compuertas: con $n$ inversores, $f = \dfrac{1}{2\,n\,t_{pd}}$.
+
+---
+
+### 🎛️ 2. Compuertas universales como inversores controlados
+
+El lazo de inversores guarda un bit, pero **no se puede escribir**. Para poder cambiarlo se reemplaza cada inversor por una **NOR** o una **NAND**, que tienen una segunda entrada de control:
+
+| Compuerta | Control en reposo | Control activo |
+|---|---|---|
+| **NOR** | Control $= 0$ → $\text{NOR}(A, 0) = \overline{A}$ (**inversor**) | Control $= 1$ → $\text{NOR}(A, 1) = 0$ (**fuerza 0**) |
+| **NAND** | Control $= 1$ → $\text{NAND}(A, 1) = \overline{A}$ (**inversor**) | Control $= 0$ → $\text{NAND}(A, 0) = 1$ (**fuerza 1**) |
+
+Por eso el latch con NOR se controla con **1** (activo en alto) y el latch con NAND con **0** (activo en bajo).
+
+---
+
+### 🔒 3. Latch SR con compuertas NOR
+
+Dos NOR cruzadas: la salida de cada una entra en la otra. Entradas **activas en alto**: $S$ (*Set*) y $R$ (*Reset*).
+
+```text
+  R ──────┤‾‾‾‾‾‾╲
+          │ NOR  ├──●────── Q
+     ┌────┤______╱  │
+     │              │
+     └──────╲ ╱─────┘
+             ╳
+     ┌──────╱ ╲─────┐
+     │              │
+     └────┤‾‾‾‾‾‾╲  │
+          │ NOR  ├──●────── Q'
+  S ──────┤______╱
+```
+
+$$Q = \overline{R + Q'} \qquad Q' = \overline{S + Q}$$
+
+| $S$ | $R$ | $Q^+$ | $Q'^+$ | Acción |
+|:---:|:---:|:---:|:---:|---|
+| 0 | 0 | $Q$ | $Q'$ | **Memoria:** conserva el estado |
+| 1 | 0 | 1 | 0 | **Set:** pone $Q = 1$ |
+| 0 | 1 | 0 | 1 | **Reset:** pone $Q = 0$ |
+| 1 | 1 | 0 | 0 | ⛔ **Prohibido** |
+
+**Ecuación característica** (estado siguiente $Q^+$ en función del estado actual $Q$):
+
+$$\boxed{Q^+ = S + \overline{R}\,Q} \qquad \text{con la condición } S \cdot R = 0$$
+
+**¿Por qué $S = R = 1$ está prohibido?**
+
+1. **Se pierde la complementariedad:** un 1 en una NOR fuerza su salida a 0, así que quedan $Q = 0$ y $Q' = 0$ a la vez, y $Q'$ deja de ser el inverso de $Q$.
+2. **Carrera:** si después $S$ y $R$ vuelven a 0 al mismo tiempo, las dos compuertas «compiten» y el estado final depende de cuál sea unos **nanosegundos** más rápida. El resultado es impredecible.
+
+---
+
+### 🔓 4. Latch $\overline{S}\,\overline{R}$ con compuertas NAND
+
+Con dos NAND cruzadas la lógica se invierte: las entradas son **activas en bajo** y el reposo es $\overline{S} = \overline{R} = 1$.
+
+$$Q = \overline{\overline{S} \cdot Q'} \qquad Q' = \overline{\overline{R} \cdot Q}$$
+
+| $\overline{S}$ | $\overline{R}$ | $Q^+$ | $Q'^+$ | Acción |
+|:---:|:---:|:---:|:---:|---|
+| 1 | 1 | $Q$ | $Q'$ | **Memoria** |
+| 0 | 1 | 1 | 0 | **Set** ($\overline{S}$ activa en 0) |
+| 1 | 0 | 0 | 1 | **Reset** ($\overline{R}$ activa en 0) |
+| 0 | 0 | 1 | 1 | ⛔ **Prohibido:** ambas salidas en 1 |
+
+---
+
+### 📥 5. Latch D (latch con habilitación)
+
+El latch D elimina el estado prohibido. Tiene una entrada de dato $D$ y una de habilitación $EN$ (*enable*). Delante de un latch $\overline{S}\,\overline{R}$ (NAND 3 y 4) se colocan **dos NAND de control**:
+
+$$\overline{S} = \overline{D \cdot EN} \qquad \overline{R} = \overline{\overline{S} \cdot EN}$$
+
+```text
+             ┌────────┐  S'
+ D  ────────►│ NAND 1 ├──────┬───────────►┌─────────────┐
+ EN ──┬─────►│        │      │            │             ├──► Q
+      │      └────────┘      │            │ Latch S'R'  │
+      │      ┌────────┐      │            │ (NAND 3 y 4)│
+      │      │        │◄─────┘            │             ├──► Q'
+      └─────►│ NAND 2 ├──────────────────►└─────────────┘
+             └────────┘  R'
+```
+
+**Truco para no usar inversor:** la NAND 2 no recibe $\overline{D}$, sino la salida $\overline{S}$ de la NAND 1. Con $EN = 1$ se tiene $\overline{S} = \overline{D}$, y entonces $\overline{R} = \overline{\overline{D}} = D$: siempre una vale 0 y la otra 1, así que **nunca se activan las dos a la vez**. Todo el latch usa **4 NAND = un solo CI 74LS00**.
+
+| $EN$ | $D$ | $\overline{S}$ | $\overline{R}$ | $Q^+$ | Acción |
+|:---:|:---:|:---:|:---:|:---:|---|
+| 0 | X | 1 | 1 | $Q$ | **Retiene:** ignora $D$ |
+| 1 | 0 | 1 | 0 | 0 | **Transparente:** copia $D = 0$ |
+| 1 | 1 | 0 | 1 | 1 | **Transparente:** copia $D = 1$ |
+
+- **Modo transparente ($EN = 1$):** $Q$ sigue a $D$ (con el retardo del circuito).
+- **Modo retención ($EN = 0$):** $Q$ guarda el último valor que tenía $D$ justo antes de que $EN$ bajara a 0.
+
+---
+
+### ⏰ 6. Señal de reloj y tiempos del latch
+
+La **señal de reloj** ($CLK$) es una onda cuadrada periódica que marca el ritmo con el que cambian los circuitos secuenciales.
+
+```text
+          ┌────────┐        ┌────────┐        ┌──
+   CLK    │  t_H   │  t_L   │        │        │
+       ───┘        └────────┘        └────────┘
+          ↑        ↓
+      flanco de  flanco de
+       subida     bajada
+          ◄─────── T ──────►
+```
+
+| Parámetro | Fórmula | Significado |
+|---|---|---|
+| **Período** | $T = t_H + t_L$ | Duración de un ciclo completo (s) |
+| **Frecuencia** | $f = \dfrac{1}{T}$ | Ciclos por segundo (Hz) |
+| **Ciclo de trabajo** | $\delta = \dfrac{t_H}{T} \times 100\%$ | Porcentaje del período en nivel alto |
+
+**Restricciones de tiempo del latch D.** Si no se respetan, el latch puede quedar en **metaestabilidad**: la salida queda un tiempo indefinido entre 0 y 1 antes de decidirse.
+
+| Tiempo | Símbolo | Significado |
+|---|:---:|---|
+| **Retardo de propagación** | $t_{pd}$ | Lo que tarda un cambio en $D$ o $EN$ en verse estable en $Q$ |
+| **Establecimiento** (*setup*) | $t_{su}$ | Tiempo mínimo que $D$ debe estar estable **antes** de que $EN$ baje |
+| **Mantenimiento** (*hold*) | $t_h$ | Tiempo mínimo que $D$ debe seguir estable **después** de que $EN$ baje |
+
+---
+
+### ✏️ Ejemplo 1 — Reloj de ≈ 1 Hz con el NE555 en modo astable
+
+**Conexiones** (alimentación de +5 V):
+
+| Pin | Nombre | Conexión |
+|:---:|---|---|
+| 1 | GND | Tierra |
+| 2 y 6 | TRG y THR | Unidos entre sí, a $R_2$ y al capacitor $C = 10\ \mu\text{F}$ (el otro extremo de $C$ a GND) |
+| 3 | OUT | **Salida del reloj** |
+| 4 | RESET | A +5 V (si queda al aire, el 555 se puede reiniciar solo) |
+| 5 | CTRL | Capacitor de 10 nF a GND (filtra el ruido) |
+| 7 | DIS | Entre $R_1 = 10$ kΩ (que va a +5 V) y $R_2 = 68$ kΩ |
+| 8 | VCC | +5 V |
+
+**Fórmulas.** El capacitor se **carga** a través de $R_1 + R_2$ (salida en alto) y se **descarga** solo a través de $R_2$ (salida en bajo):
+
+$$t_H = 0{,}693\,(R_1 + R_2)\,C \qquad t_L = 0{,}693\,R_2\,C$$
+
+$$T = 0{,}693\,(R_1 + 2R_2)\,C \qquad f = \frac{1}{T} \approx \frac{1{,}44}{(R_1 + 2R_2)\,C}$$
+
+**Paso 1 — Tiempo en alto:**
+
+$$t_H = 0{,}693 \times (10\,000 + 68\,000) \times 10 \times 10^{-6} = 0{,}693 \times 0{,}78 \approx 0{,}541\ \text{s}$$
+
+**Paso 2 — Tiempo en bajo:**
+
+$$t_L = 0{,}693 \times 68\,000 \times 10 \times 10^{-6} = 0{,}693 \times 0{,}68 \approx 0{,}471\ \text{s}$$
+
+**Paso 3 — Período, frecuencia y ciclo de trabajo:**
+
+$$T = 0{,}541 + 0{,}471 = 1{,}012\ \text{s} \qquad f = \frac{1}{1{,}012} \approx 0{,}99\ \text{Hz} \qquad \delta = \frac{0{,}541}{1{,}012} \times 100\% \approx 53{,}4\%$$
+
+**Resultado:** un reloj de **≈ 1 Hz** con ciclo de trabajo de **≈ 53 %**, ideal para ver parpadear un LED una vez por segundo.
+
+> 💡 **Tip:** en esta conexión $t_H > t_L$ siempre (la carga pasa por las dos resistencias), así que el ciclo de trabajo es **mayor que 50 %**. Para acercarse a 50 % se elige $R_2 \gg R_1$, como aquí.
+
+---
+
+### ✏️ Ejemplo 2 — Diagrama de tiempos de un latch $\overline{S}\,\overline{R}$ (NAND)
+
+Analizar el latch en 8 intervalos consecutivos:
+
+```text
+ Intervalo   1     2     3     4     5     6     7     8
+ S'        ‾‾‾‾‾‾______‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾____________‾‾‾‾‾‾
+ R'        ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾______‾‾‾‾‾‾‾‾‾‾‾‾____________
+ Q         ??????‾‾‾‾‾‾‾‾‾‾‾‾____________‾‾‾‾‾‾‾‾‾‾‾‾______
+ Q'        ??????____________‾‾‾‾‾‾‾‾‾‾‾‾______‾‾‾‾‾‾‾‾‾‾‾‾
+```
+
+| Intervalo | $\overline{S}$ | $\overline{R}$ | $Q$ | $Q'$ | Justificación |
+|:---:|:---:|:---:|:---:|:---:|---|
+| 1 | 1 | 1 | ? | ? | **Memoria** sin historial previo: el estado es desconocido |
+| 2 | 0 | 1 | 1 | 0 | **Set:** $\overline{S} = 0$ fuerza $Q = 1$ |
+| 3 | 1 | 1 | 1 | 0 | **Memoria:** conserva $Q = 1$ |
+| 4 | 1 | 0 | 0 | 1 | **Reset:** $\overline{R} = 0$ fuerza $Q' = 1$ y $Q = 0$ |
+| 5 | 1 | 1 | 0 | 1 | **Memoria:** conserva $Q = 0$ |
+| 6 | 0 | 1 | 1 | 0 | **Set** de nuevo |
+| 7 | 0 | 0 | 1 | 1 | ⛔ **Prohibido:** las dos salidas en 1 |
+| 8 | 1 | 0 | 0 | 1 | **Reset:** $\overline{S}$ sube pero $\overline{R}$ sigue en 0, así que el resultado está definido |
+
+> ⚠️ **Cuidado:** si en el paso del intervalo 7 al 8 las **dos** entradas hubieran subido a 1 a la vez, el estado final sería impredecible (carrera). Aquí no ocurre porque $\overline{R}$ se queda en 0.
+
+---
+
+### 🧪 Práctica de laboratorio (APE 06)
+
+Montaje del **latch D** con un **74LS00** (cuatro NAND de 2 entradas) y del **generador de reloj de ≈ 1 Hz** con el **NE555** (Ejemplo 1).
+
+**Materiales por grupo:** 1 × 74LS00, 1 × NE555, resistencias de 10 kΩ y 68 kΩ, capacitores de 10 µF y 10 nF, y protoboard.
+
+---
+
+> ⚠️ **Cuidado:**
+> - Latch NOR: **prohibido $S = R = 1$**. Latch NAND: **prohibido $\overline{S} = \overline{R} = 0$**.
+> - No confundas el **ciclo de trabajo** ($\delta$) con la entrada de **dato** $D$ del latch.
+> - En el NE555 no dejes el pin 4 (RESET) al aire: conéctalo a +5 V.
+
+> 📌 **Recuerda**
+> - Lazo par de inversores = memoria de 1 bit; lazo impar = oscilador.
+> - NOR → entradas activas en alto. NAND → entradas activas en bajo.
+> - Latch SR: $Q^+ = S + \overline{R}\,Q$, con $S \cdot R = 0$.
+> - Latch D: transparente con $EN = 1$, retiene con $EN = 0$; 4 NAND = un 74LS00.
+> - Respeta $t_{su}$ y $t_h$ para evitar la metaestabilidad.
+> - NE555 astable: $T = 0{,}693\,(R_1 + 2R_2)\,C$.
+
+</details>
+
+<p align="center">
+  <a href="#semana-1"><img src="https://img.shields.io/badge/⬅️_SEMANA_ANTERIOR-0078D4?style=for-the-badge" alt="Semana anterior"></a>
+  <a href="#indice"><img src="https://img.shields.io/badge/⬆️_VOLVER_AL_ÍNDICE-30363D?style=for-the-badge" alt="Volver al índice"></a>
+  <a href="#conclusion"><img src="https://img.shields.io/badge/CONCLUSIÓN_➡️-7B2CBF?style=for-the-badge" alt="Conclusión"></a>
+</p>
+
+---
+
+<a id="conclusion"></a>
+
+## 🎯 Conclusión de la Unidad 2
+
+*Se redactará al finalizar la unidad.*
+
+<p align="center">
+  <a href="#indice"><img src="https://img.shields.io/badge/⬆️_VOLVER_AL_ÍNDICE-30363D?style=for-the-badge" alt="Volver al índice"></a>
   <a href="./Unidad_1.md"><img src="https://img.shields.io/badge/⬅️_UNIDAD_1-7B2CBF?style=for-the-badge" alt="Unidad 1"></a>
 </p>
 
@@ -295,7 +595,7 @@ $$Y_1 = D_3 + D_2 \qquad Y_0 = D_3 + \overline{D_2}\,D_1 \qquad V = D_3 + D_2 + 
 
 <div align="center">
 
-**⚡ MUX · DEMUX · DECODIFICADOR · CODIFICADOR ⚡**
+**⚡ MUX · DEMUX · DECODIFICADOR · CODIFICADOR · LATCH · RELOJ ⚡**
 
 *Cuaderno de Apuntes — Diseño de Circuitos | Segundo Ciclo*
 
