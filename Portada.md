@@ -117,7 +117,8 @@ flowchart LR
 | Semana | Tema |
 |:---:|---|
 | 🔀 1 | Multiplexores, demultiplexores, codificadores y decodificadores |
-| ⏳ 2–5 | Próximamente |
+| ⏱️ 2 | Latches SR y D, señal de reloj y generador NE555 |
+| ⏳ 3–5 | Próximamente |
 
 <p align="center">
   <a href="./Unidad_2.md"><img src="https://img.shields.io/badge/ACCEDER_A_LA_UNIDAD_2-VER_APUNTES-0078D4?style=for-the-badge&logo=github&logoColor=white" alt="Acceder a Unidad 2"></a>
@@ -165,7 +166,7 @@ En la **Unidad 1** comprendí cómo el **transistor BJT**, trabajando entre cort
 
 <br>
 
-[1] M. M. Mano y M. D. Ciletti, *Digital Design: With an Introduction to the Verilog HDL, VHDL, and SystemVerilog*, 6.ª ed. Hoboken, NJ, EE. UU. (verificar): Pearson, 2018.
+[1] M. M. Mano y M. D. Ciletti, *Digital Design: With an Introduction to the Verilog HDL, VHDL, and SystemVerilog*, 6.ª ed. Nueva York, NY, EE. UU.: Pearson, 2018.
 
 [2] T. L. Floyd, *Fundamentos de sistemas digitales*, 9.ª ed. Madrid, España: Pearson Educación, 2006.
 
